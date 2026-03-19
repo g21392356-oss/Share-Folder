@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPC Share Explorer | Professional Dashboard</title>
+    <!-- Font - Inter (Premium) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            /* Palette: Commercial Blue + Gray White */
+            --commercial-blue: #003a7a;
+            --commercial-blue-dark: #001f41;
+            --commercial-blue-light: #0056b3;
+            --gray-white: #f8fafc;
+            --platinum-white: #ffffff;
+            --slate-gray: #64748b;
+            --border-color: #e2e8f0;
+            --accent-blue: #3b82f6;
+
+            --sidebar-width: 280px;
+            --header-height: 80px;
+            --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius: 12px;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--gray-white);
+            color: #1e293b;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar - Commercial Blue */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--commercial-blue) 0%, var(--commercial-blue-dark) 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 32px 24px;
+            box-shadow: 4px 0 24px rgba(0, 58, 122, 0.2);
+            z-index: 20;
+            flex-shrink: 0;
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 48px;
+            padding: 0 12px;
+        }
+
+        .logo-box i {
+            color: #93c5fd;
+        }
+
+        .logo-box span {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .nav-menu {
+            list-style: none;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 16px;
+            border-radius: var(--radius);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: #94a3b8;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .storage-indicator {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 24px;
+            border-radius: 20px;
+            margin-top: auto;
+        }
+
+        .storage-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .storage-bar-inner {
+            width: 70%;
+            height: 100%;
+            background: var(--accent-blue);
+            box-shadow: 0 0 10px var(--accent-blue);
+        }
+
+        /* Main Context */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--gray-white);
+            position: relative;
+        }
+
+        header {
+            height: var(--header-height);
+            background: var(--platinum-white);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .search-box {
+            position: relative;
+            width: 420px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 13px 20px 13px 52px;
+            border: 1px solid var(--border-color);
+            background: var(--gray-white);
+            border-radius: 14px;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            background: white;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--slate-gray);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .badge-status {
+            background: #f0fdf4;
+            color: #16a34a;
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #dcfce7;
+        }
+
+        .badge-pulse {
+            width: 8px;
+            height: 8px;
+            background: #16a34a;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(22, 163, 74, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+            }
+        }
+
+        /* Explorer View */
+        .content {
+            flex: 1;
+            padding: 40px 48px;
+            overflow-y: auto;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 32px;
+            color: var(--slate-gray);
+            font-size: 14px;
+            flex-wrap: wrap;
+        }
+
+        .breadcrumb-item {
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .breadcrumb-item:hover {
+            color: var(--commercial-blue);
+        }
+
+        .breadcrumb-item.active {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .explorer-header {
+            display: grid;
+            grid-template-columns: 3fr 1.5fr 1fr 100px;
+            padding: 16px 24px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            color: var(--slate-gray);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .file-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .file-row {
+            display: grid;
+            grid-template-columns: 3fr 1.5fr 1fr 100px;
+            padding: 20px 24px;
+            background: white;
+            border-radius: 16px;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .file-row:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: rgba(59, 130, 246, 0.2);
+        }
+
+        .file-main {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .icon-wrap {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: #f8fafc;
+            color: var(--commercial-blue);
+            transition: var(--transition);
+        }
+
+        .file-row:hover .icon-wrap {
+            background: var(--commercial-blue);
+            color: white;
+        }
+
+        .folder .icon-wrap {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .file-row.folder:hover .icon-wrap {
+            background: #d97706;
+            color: white;
+        }
+
+        .file-title {
+            font-weight: 600;
+            font-size: 15px;
+            color: #1e293b;
+            word-break: break-word;
+        }
+
+        .file-info {
+            font-size: 14px;
+            color: var(--slate-gray);
+        }
+
+        .row-action {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .row-action button {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: #f1f5f9;
+            color: var(--slate-gray);
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .row-action button:hover {
+            background: var(--commercial-blue);
+            color: white;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        #spinner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--gray-white);
+            border-top: 5px solid var(--commercial-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Insights Bar */
+        .insights-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .insight-card {
+            background: white;
+            padding: 20px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .insight-card.highlight {
+            background: var(--commercial-blue);
+            color: white;
+            border: none;
+        }
+
+        .insight-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .insight-data {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .insight-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            color: var(--slate-gray);
+            margin-bottom: 2px;
+        }
+
+        .insight-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .highlight .insight-value {
+            color: white;
+        }
+
+        .mini-bar {
+            width: 120px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            margin: 6px 0;
+            overflow: hidden;
+        }
+
+        .mini-bar-inner {
+            height: 100%;
+            background: #60a5fa;
+            border-radius: 2px;
+        }
+
+        .quick-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-left,
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: white;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .tool-btn:hover {
+            background: #f1f5f9;
+            color: var(--commercial-blue);
+            border-color: #cbd5e1;
+        }
+
+        .tool-btn.active {
+            background: var(--commercial-blue);
+            color: white;
+            border-color: var(--commercial-blue);
+        }
+
+        .tool-btn.action-primary {
+            background: #f8fafc;
+            color: var(--commercial-blue);
+        }
+
+        .tool-btn.action-primary:hover {
+            background: var(--commercial-blue);
+            color: white;
+        }
+
+        .tool-btn:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .divider {
+            width: 1px;
+            height: 24px;
+            background: var(--border-color);
+            margin: 0 8px;
+        }
+
+        /* View Modes */
+        .file-grid.list-view {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .file-grid:not(.list-view) {
+            display: grid;
+            gap: 20px;
+        }
+
+        .file-grid.small-view {
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        }
+
+        .small-view .file-row {
+            grid-template-columns: 1fr;
+            padding: 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .small-view .file-info,
+        .small-view .row-action {
+            display: none;
+        }
+
+        .small-view .icon-wrap {
+            margin: 0 auto 12px;
+        }
+
+        .file-grid.medium-view {
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        }
+
+        .medium-view .file-row {
+            grid-template-columns: 1fr;
+            padding: 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .medium-view .file-info,
+        .medium-view .row-action {
+            display: none;
+        }
+
+        .medium-view .icon-wrap {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+        }
+
+        .medium-view .file-title {
+            font-size: 16px;
+        }
+
+        .file-grid.large-view {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        }
+
+        .large-view .file-row {
+            grid-template-columns: 1fr;
+            padding: 32px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .large-view .file-info,
+        .large-view .row-action {
+            display: none;
+        }
+
+        .large-view .icon-wrap {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+        }
+
+        .large-view .file-title {
+            font-size: 18px;
+        }
+
+        /* Animation */
+        .stagger-in {
+            animation: slideUp 0.5s ease forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Empty state */
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 60px;
+            text-align: center;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-box">
+            <i data-lucide="layout-grid" size="28"></i>
+            <span>PPC Connect</span>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active">
+                <i data-lucide="layers" size="20"></i>
+                Shared Materials
+            </li>
+        </ul>
+        <div class="storage-indicator">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600;">
+                <span>PPC Share</span>
+                <span style="color: #93c5fd;">Active</span>
+            </div>
+            <div class="storage-bar">
+                <div class="storage-bar-inner"></div>
+            </div>
+            <p style="font-size: 11px; margin-top: 10px; color: #94a3b8; line-height: 1.4;">
+                Connected to 10.199.100.4
+            </p>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header>
+            <div class="search-box">
+                <i data-lucide="search" size="20"></i>
+                <input type="text" id="searchInput" placeholder="Global search for files, folders, documents...">
+            </div>
+            <div class="header-actions">
+                <div class="badge-status">
+                    <div class="badge-pulse"></div>
+                    Real-time Link
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px; cursor: pointer;">
+                    <div
+                        style="width: 40px; height: 40px; background: #e0e7ff; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #4338ca; font-weight: 700;">
+                        VN
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="content">
+            <div class="insights-bar stagger-in">
+                <div class="insight-card">
+                    <div class="insight-icon" style="background: #eef2ff; color: #4338ca;"><i data-lucide="folders"
+                            size="20"></i></div>
+                    <div class="insight-data">
+                        <span class="insight-label">No of Folders</span>
+                        <span class="insight-value" id="folderCount">0 Items</span>
+                    </div>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-icon" style="background: #ecfdf5; color: #059669;"><i data-lucide="file"
+                            size="20"></i></div>
+                    <div class="insight-data">
+                        <span class="insight-label">No of Files</span>
+                        <span class="insight-value" id="fileCount">0 Items</span>
+                    </div>
+                </div>
+                <div class="insight-card">
+                    <div class="insight-icon" style="background: #fffbeb; color: #d97706;"><i data-lucide="activity"
+                            size="20"></i></div>
+                    <div class="insight-data">
+                        <span class="insight-label">System Health</span>
+                        <span class="insight-value">Optimized</span>
+                    </div>
+                </div>
+                <div class="insight-card highlight">
+                    <div class="insight-data">
+                        <span class="insight-label" style="color: #93c5fd;">Storage Efficiency</span>
+                        <div class="mini-bar">
+                            <div class="mini-bar-inner" style="width: 82%;"></div>
+                        </div>
+                        <span class="insight-value">82% Used</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <button class="tool-btn" onclick="goBack()" id="backBtn" title="Back">
+                        <i data-lucide="arrow-left" size="18"></i>
+                    </button>
+                    <button class="tool-btn action-primary" onclick="createFolder()">
+                        <i data-lucide="folder-plus" size="18"></i> New Folder
+                    </button>
+                    <button class="tool-btn action-primary" onclick="triggerUpload()">
+                        <i data-lucide="upload" size="18"></i> Upload
+                    </button>
+                    <select class="tool-btn" id="sortSelect" onchange="sortItems(this.value)"
+                        style="height: 38px; border-radius: 10px; font-family: inherit;">
+                        <option value="name-asc" selected>Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="date-desc">Newest First</option>
+                        <option value="date-asc">Oldest First</option>
+                        <option value="size-desc">Largest First</option>
+                    </select>
+                    <button class="tool-btn" onclick="loadDirectory(currentPath)" title="Refresh">
+                        <i data-lucide="rotate-cw" size="18"></i>
+                    </button>
+                    <div class="divider"></div>
+                    <div class="quick-links">
+                        <span
+                            style="font-size: 11px; font-weight: 700; color: var(--slate-gray); text-transform: uppercase; margin-right: 8px;">Quick
+                            Access:</span>
+                        <button class="tool-btn action-primary"
+                            onclick="loadDirectory('18-PPC CONTROLLER\\PPC DATABASE')">PPC DATABASE</button>
+                        <button class="tool-btn action-primary"
+                            onclick="loadDirectory('18-PPC CONTROLLER\\UPDATED BI')">Meeting BI</button>
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    <div class="view-modes">
+                        <button class="tool-btn active" onclick="setViewMode('list')" id="btn-list" title="List View"><i
+                                data-lucide="list" size="18"></i></button>
+                        <button class="tool-btn" onclick="setViewMode('small')" id="btn-small" title="Small Icons"><i
+                                data-lucide="layout-grid" size="18"></i></button>
+                        <button class="tool-btn" onclick="setViewMode('medium')" id="btn-medium" title="Medium Icons"><i
+                                data-lucide="grid" size="18"></i></button>
+                        <button class="tool-btn" onclick="setViewMode('large')" id="btn-large" title="Large Icons"><i
+                                data-lucide="layout-template" size="18"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hidden file input for uploads -->
+            <input type="file" id="fileUploadInput" style="display: none" onchange="handleFileUpload(this)">
+
+            <nav class="breadcrumb" id="breadcrumbNav">
+                <!-- Javascript will render -->
+            </nav>
+
+            <div class="explorer-header" id="explorerHeader">
+                <div>Resource Name</div>
+                <div>Last Modified</div>
+                <div>Size</div>
+                <div style="text-align: right;">Action</div>
+            </div>
+
+            <div class="file-grid list-view" id="explorerView">
+                <!-- Javascript will render -->
+            </div>
+        </section>
+    </main>
+
+    <div id="spinner-overlay">
+        <div class="loader"></div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const explorerView = document.getElementById('explorerView');
+        const breadcrumbNav = document.getElementById('breadcrumbNav');
+        const searchInput = document.getElementById('searchInput');
+        const loader = document.getElementById('spinner-overlay');
+
+        // Set the default network share path
+        const DEFAULT_PATH = "\\\\10.199.100.4\\PPC Share";
+
+        let allItems = [];
+        let currentPath = ""; // will be updated from server
+
+        // Detect the correctly backend URL (fallback to localhost for local file access)
+        const getBaseUrl = () => {
+            const origin = window.location.origin;
+            return (origin === 'null' || window.location.protocol === 'file:') ? 'http://localhost:3000' : origin;
+        };
+
+        async function loadDirectory(path = DEFAULT_PATH) {
+            loader.style.display = 'flex';
+            try {
+                const res = await fetch(`${getBaseUrl()}/api/files?path=${encodeURIComponent(path)}`);
+                if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+                const data = await res.json();
+                if (data.error) {
+                    showError("Access Denied", data.error);
+                    return;
+                }
+                let items = data.files || [];
+                if (!Array.isArray(items)) items = [items];
+                allItems = items;
+                currentPath = data.currentPath || path; // use server-provided path or fallback
+                sortItems(document.getElementById('sortSelect')?.value || 'name-asc');
+                renderBreadcrumbs(data.breadcrumbs || []);
+            } catch (err) {
+                showError("Access Error", err.message || "Connection to Backend failed. Please ensure Backend.ps1 is running.");
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        function showError(title, msg) {
+            explorerView.innerHTML = `
+            <div class="empty-state">
+                <i data-lucide="alert-circle" size="48" style="color: #ef4444; margin-bottom: 20px;"></i>
+                <h3 style="color: #1e293b; margin-bottom: 8px;">${title}</h3>
+                <p style="color: var(--slate-gray); max-width: 400px; margin: 0 auto 24px;">${msg}</p>
+                <button onclick="loadDirectory(currentPath)" style="padding: 10px 24px; background: var(--commercial-blue); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600;">
+                    Try Again
+                </button>
+            </div>
+        `;
+            lucide.createIcons();
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '-';
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(1024));
+            return parseFloat((bytes / Math.pow(1024, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return 'Unknown';
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) {
+                return dateStr.split('T')[0] || dateStr;
+            }
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function getIcon(name, isDir) {
+            if (isDir) return 'folder';
+            const ext = name.split('.').pop().toLowerCase();
+            const map = {
+                pdf: 'file-text',
+                doc: 'file-text', docx: 'file-text',
+                xls: 'table', xlsx: 'table', csv: 'table',
+                png: 'image', jpg: 'image', jpeg: 'image', gif: 'image',
+                zip: 'archive', rar: 'archive',
+                mp4: 'video',
+                pbix: 'bar-chart-2'
+            };
+            return map[ext] || 'file';
+        }
+
+        function sortItems(criteria) {
+            if (!Array.isArray(allItems)) allItems = [];
+            const folders = allItems.filter(i => i.isDirectory);
+            const files = allItems.filter(i => !i.isDirectory);
+
+            const sortFn = (a, b) => {
+                // Use natural sort (numeric: true) for name-based sorting
+                const options = { numeric: true, sensitivity: 'base' };
+                switch (criteria) {
+                    case 'name-asc': return a.name.localeCompare(b.name, undefined, options);
+                    case 'name-desc': return b.name.localeCompare(a.name, undefined, options);
+                    case 'date-desc': return new Date(b.modified) - new Date(a.modified);
+                    case 'date-asc': return new Date(a.modified) - new Date(b.modified);
+                    case 'size-desc': return b.size - a.size;
+                    default: return 0;
+                }
+            };
+
+            folders.sort(sortFn);
+            files.sort(sortFn);
+            allItems = [...folders, ...files];
+            renderExplorer(allItems);
+        }
+
+        function goBack() {
+            if (!currentPath || currentPath === DEFAULT_PATH) return;
+
+            // Handle UNC paths correctly
+            const isUNC = currentPath.startsWith('\\\\');
+            const parts = currentPath.split('\\').filter(p => p);
+            parts.pop();
+            
+            let newPath = parts.join('\\');
+            if (isUNC) {
+                newPath = '\\\\' + newPath;
+            }
+            
+            // Don't go back further than the root share if we're already there
+            if (newPath.length < DEFAULT_PATH.length && isUNC) {
+                 loadDirectory(DEFAULT_PATH);
+            } else {
+                 loadDirectory(newPath);
+            }
+        }
+
+        function setViewMode(mode) {
+            explorerView.className = `file-grid ${mode}-view`;
+            document.querySelectorAll('.view-modes .tool-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`btn-${mode}`).classList.add('active');
+            document.getElementById('explorerHeader').style.display = (mode === 'list') ? 'grid' : 'none';
+        }
+
+        async function createFolder() {
+            const name = prompt("Enter folder name:");
+            if (!name) return;
+            loader.style.display = 'flex';
+            try {
+                const res = await fetch(`${getBaseUrl()}/api/create-folder`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ parentPath: currentPath, folderName: name })
+                });
+                const text = await res.text();
+                try {
+                    const data = JSON.parse(text);
+                    if (data.error) alert(`Error: ${data.error}`);
+                    else loadDirectory(currentPath);
+                } catch (e) {
+                    console.error("Server Response:", text);
+                    alert(`Server returned invalid response. Check console.`);
+                }
+            } catch (err) { alert(`Failed to create folder: ${err.message}`); }
+            finally { loader.style.display = 'none'; }
+        }
+
+        function triggerUpload() {
+            document.getElementById('fileUploadInput').click();
+        }
+
+        async function handleFileUpload(input) {
+            if (!input.files || input.files.length === 0) return;
+            const file = input.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('path', currentPath);
+
+            loader.style.display = 'flex';
+            try {
+                const res = await fetch(`${getBaseUrl()}/api/upload?path=${encodeURIComponent(currentPath)}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const text = await res.text();
+                try {
+                    const data = JSON.parse(text);
+                    if (data.error) alert(`Upload Error: ${data.error}`);
+                    else loadDirectory(currentPath);
+                } catch (e) {
+                    console.error("Server Response:", text);
+                    alert(`Upload server returned invalid response. Check console.`);
+                }
+            } catch (err) { alert(`Upload failed: ${err.message}`); }
+            finally {
+                loader.style.display = 'none';
+                input.value = ''; // clear so same file can be uploaded again
+            }
+        }
+
+        // Updated functions that accept path strings instead of relying on allItems index
+        async function renameItem(path, oldName) {
+            const newName = prompt(`Enter new name for ${oldName}:`, oldName);
+            if (!newName || newName === oldName) return;
+
+            loader.style.display = 'flex';
+            try {
+                const res = await fetch(`${getBaseUrl()}/api/rename`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ oldPath: path, newName: newName })
+                });
+                const data = await res.json();
+                if (data.error) alert(data.error);
+                else loadDirectory(currentPath);
+            } catch (err) { alert("Rename failed"); }
+            finally { loader.style.display = 'none'; }
+        }
+
+        function downloadItem(path, isDir) {
+            if (isDir) {
+                alert("Downloading folders as ZIP is not implemented yet.");
+                return;
+            }
+            window.open(`${getBaseUrl()}/api/view?path=${encodeURIComponent(path)}`, '_blank');
+        }
+
+        function renderExplorer(files) {
+            if (!Array.isArray(files)) files = (files && typeof files === 'object') ? [files] : [];
+            explorerView.innerHTML = '';
+
+            const totalFiles = files.filter(i => !i.isDirectory).length;
+            const totalFolders = files.filter(i => i.isDirectory).length;
+            document.getElementById('folderCount').textContent = `${totalFolders} Folders`;
+            document.getElementById('fileCount').textContent = `${totalFiles} Files`;
+
+            // Update back button state - disable if at root
+            const backBtn = document.getElementById('backBtn');
+            if (backBtn) {
+                backBtn.disabled = (!currentPath || currentPath === DEFAULT_PATH);
+            }
+
+            if (files.length === 0) {
+                explorerView.innerHTML = `
+                <div class="empty-state">
+                    <i data-lucide="folder-open" size="48" style="color: var(--slate-gray); margin-bottom: 20px;"></i>
+                    <h3 style="color: #1e293b; margin-bottom: 8px;">This folder is empty</h3>
+                    <p style="color: var(--slate-gray);">Use the buttons above to create a new folder or upload files.</p>
+                </div>
+            `;
+                lucide.createIcons();
+                return;
+            }
+
+            files.forEach((file, idx) => {
+                const icon = getIcon(file.name, file.isDirectory);
+                const row = document.createElement('div');
+                row.className = `file-row stagger-in ${file.isDirectory ? 'folder' : 'file'}`;
+                row.style.animationDelay = `${idx * 0.03}s`;
+                // Row click: open folder or download file
+                row.onclick = (e) => {
+                    if (e.target.closest('.row-action')) return;
+                    if (file.isDirectory) {
+                        loadDirectory(file.path);
+                    } else {
+                        downloadItem(file.path, file.isDirectory);
+                    }
+                };
+
+                // Escape backslashes and quotes for safe embedding in onclick handlers
+                const escapedPath = file.path.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const escapedName = file.name.replace(/'/g, "\\'");
+
+                row.innerHTML = `
+                <div class="file-main">
+                    <div class="icon-wrap">
+                        <i data-lucide="${icon}" size="22"></i>
+                    </div>
+                    <div class="file-title">${file.name}</div>
+                </div>
+                <div class="file-info">${formatDate(file.modified)}</div>
+                <div class="file-info">${file.isDirectory ? '-' : formatBytes(file.size)}</div>
+                <div class="row-action">
+                    <button onclick="event.stopPropagation(); downloadItem('${escapedPath}', ${file.isDirectory})" title="Download"><i data-lucide="download" size="18"></i></button>
+                    <button onclick="event.stopPropagation(); renameItem('${escapedPath}', '${escapedName}')" title="Rename"><i data-lucide="edit-3" size="18"></i></button>
+                </div>
+            `;
+
+                explorerView.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        function renderBreadcrumbs(crumbs) {
+            breadcrumbNav.innerHTML = `
+            <div class="breadcrumb-item" onclick="loadDirectory('${DEFAULT_PATH}')">
+                <i data-lucide="home" size="14"></i> Root (PPC Share)
+            </div>
+        `;
+
+            if (!crumbs || !Array.isArray(crumbs)) return;
+
+            let acc = DEFAULT_PATH; // start from the share root
+            crumbs.forEach((c, idx) => {
+                // Build the full path incrementally
+                // The server likely returns breadcrumbs relative to the share root.
+                // We need to combine with the share root.
+                if (idx === 0) {
+                    // first crumb might be the share name itself? We'll handle carefully.
+                    // For simplicity, we assume crumbs are relative to the share.
+                    acc = DEFAULT_PATH + '\\' + c;
+                } else {
+                    acc += '\\' + c;
+                }
+
+                const isLast = idx === crumbs.length - 1;
+                breadcrumbNav.innerHTML += ` <i data-lucide="chevron-right" size="14"></i> `;
+                const div = document.createElement('div');
+                div.className = `breadcrumb-item ${isLast ? 'active' : ''}`;
+                div.innerText = c;
+                div.onclick = () => loadDirectory(acc);
+                breadcrumbNav.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        // Search filter (client-side)
+        searchInput.oninput = (e) => {
+            const q = e.target.value.toLowerCase();
+            const filtered = allItems.filter(i => i.name.toLowerCase().includes(q));
+            renderExplorer(filtered);
+        };
+
+        // Start with the default network share
+        loadDirectory(DEFAULT_PATH);
+    </script>
+</body>
+
+</html>
